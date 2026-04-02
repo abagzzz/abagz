@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local/URL Music Player</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 2rem; max-width: 760px; margin: auto; }
+    label, input, button, p { display: block; margin: 0.35rem 0; }
+    input[type=text], input[type=url] { width: calc(100% - 12px); padding: 6px; }
+    button { padding: 7px 12px; cursor: pointer; }
+    #status { margin-top: 1rem; border: 1px solid #ddd; padding: 0.9rem; background: #f4f4f4; min-height: 1.7rem; }
+  </style>
+</head>
+<body>
+  <h1>Music Player (no Spotify Premium needed)</h1>
+
+  <section>
+    <h2>1) Load local audio</h2>
+    <input type="file" id="fileInput" accept="audio/*" />
+  </section>
+
+  <section>
+    <h2>2) OR load from a direct MP3 URL</h2>
+    <input type="url" id="urlInput" placeholder="https://example.com/song.mp3" />
+    <button id="loadUrl">Load URL</button>
+  </section>
+
+  <section>
+    <h2>Audio controls</h2>
+    <audio id="audioPlayer" controls preload="none" style="width:100%"></audio>
+  </section>
+
+  <div id="status">Ready: choose a file or URL.</div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const urlInput = document.getElementById("urlInput");
+    const loadUrl = document.getElementById("loadUrl");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const status = document.getElementById("status");
+
+    const setStatus = (text) => { status.textContent = text; };
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (!file) {
+        setStatus("No file selected.");
+        return;
+      }
+      if (!file.type.startsWith("audio/")) {
+        setStatus("Please select an audio file.");
+        return;
+      }
+      const objectUrl = URL.createObjectURL(file);
+      audioPlayer.src = objectUrl;
+      audioPlayer.play()
+        .then(() => setStatus("Playing local file: " + file.name))
+        .catch((err) => setStatus("Play error: " + err.message));
+    });
+
+    loadUrl.addEventListener("click", () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        setStatus("Enter a valid direct MP3 URL.");
+        return;
+      }
+      audioPlayer.src = url;
+      audioPlayer.play()
+        .then(() => setStatus("Playing URL: " + url))
+        .catch((err) => {
+          console.error(err);
+          setStatus("Error playing URL (CORS or unsupported).");
+        });
+    });
+
+    audioPlayer.addEventListener("play", () => setStatus("Playing"));
+    audioPlayer.addEventListener("pause", () => setStatus("Paused"));
+    audioPlayer.addEventListener("ended", () => setStatus("Ended"));
+  </script>
+</body>
+</html>
